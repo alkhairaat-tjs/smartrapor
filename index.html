@@ -564,7 +564,7 @@ function wajibNilai(d, k) { return d.jenis === 'umum' ? (k === 0 || k === 9) : (
 function gambarNilai() {
   var d = NL, kol = kolomNilai(d), umum = d.jenis === 'umum';
   var h = '<div class="kepala"><div style="flex:2;min-width:240px"><div class="jd" style="font-size:24px">' + aman(d.nama) +
-    '<span class="tag">' + (umum ? 'Mapel sekolah' : 'Mapel pondok') + '</span></div><div class="sjd" style="margin:0">KKTP (nilai tuntas): <b>' + d.kktp + '</b> · ' + d.baris.length + ' siswa</div></div>' +
+    '<span class="tag">' + (umum ? 'Mapel sekolah' : 'Mapel pondok') + '</span></div><div class="sjd" style="margin:0">KKTP (nilai tuntas): <input class="in" id="nKktp" inputmode="decimal" value="' + d.kktp + '" oninput="ubahNilai()" style="width:64px;display:inline-block;padding:2px 6px;margin:0 2px;font-weight:700" title="KKTP mapel ini (0-100). Kosongkan lalu Simpan untuk ikut KKTP umum dari wali kelas.">' + (d.kktpSendiri ? ' <small>(khusus mapel ini)</small>' : '') + ' · ' + d.baris.length + ' siswa</div></div>' +
     '<div class="fl"><label>Nama guru</label><input class="in" id="nGuru" value="' + aman(d.guru) + '" oninput="ubahNilai()"' +
       (SAYA.link ? ' readonly style="background:#e9f2ec;font-weight:700" title="Terisi otomatis dari wali kelas"' : '') + '></div></div>';
   if (umum) {
@@ -638,7 +638,7 @@ function geserSel(e) {
 }
 function ubahNilai() {
   var ada = document.querySelectorAll('#nilaiIsi .ubah').length ||
-    $('nGuru').value !== NL.guru || Array.prototype.some.call(document.querySelectorAll('[data-tp]'), function (t) { return t.value !== NL.tp[+t.dataset.tp]; });
+    $('nGuru').value !== NL.guru || ($('nKktp') && $('nKktp').value.trim() !== String(NL.kktp)) || Array.prototype.some.call(document.querySelectorAll('[data-tp]'), function (t) { return t.value !== NL.tp[+t.dataset.tp]; });
   var n = document.querySelectorAll('#nilaiIsi .tn input.ubah').length;
   setKotor(ada ? simpanNilai : null, n ? n + ' nilai belum disimpan' : 'Ada perubahan belum disimpan');
 }
@@ -647,6 +647,7 @@ function simpanNilai() {
   if (salah) { salah.focus(); return Promise.reject(new Error('ada nilai yang salah (harus 0 sampai 100).')); }
   var kirim = { ubah: [] };
   if ($('nGuru').value !== NL.guru) kirim.guru = $('nGuru').value;
+  if ($('nKktp') && $('nKktp').value.trim() !== String(NL.kktp)) kirim.kktp = $('nKktp').value.trim();
   var tp = Array.prototype.map.call(document.querySelectorAll('[data-tp]'), function (t) { return t.value; });
   if (NL.jenis === 'umum' && tp.some(function (t, i) { return t !== NL.tp[i]; })) kirim.tp = tp;
   document.querySelectorAll('#nilaiIsi .tn input.ubah').forEach(function (i) { kirim.ubah.push({ no: +i.dataset.no, k: +i.dataset.k, v: i.value.trim().replace(',', '.') }); });
